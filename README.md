@@ -1,5 +1,5 @@
 # Pyckles
-A super lightweight interface to load spectra from the Pickles 1998 catalogue
+A super lightweight interface to load spectra from the Pickles (1998) stellar and Brown (2014) galaxy catalogues
 
 [![Tests](https://github.com/AstarVienna/Pyckles/actions/workflows/tests.yml/badge.svg)](https://github.com/AstarVienna/Pyckles/actions/workflows/tests.yml)
 [![Poetry](https://img.shields.io/endpoint?url=https://python-poetry.org/badge/v0.json)](https://python-poetry.org/)
@@ -13,13 +13,26 @@ A super lightweight interface to load spectra from the Pickles 1998 catalogue
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 
-Does nothing more than download a compiled FITS file with all the stellar spectra and allows the user to access these interactively with python.
-
-Documentation can be found at [Read the Docs](https://pyckles.readthedocs.io/)
-
-## Update - more catalogues available!
-Pyckles now allows you to access more than just the Pickles stellar spectra.
+Does nothing more than download a compiled FITS file with all the spectra of a catalogue and allows the user to access these interactively with python.
 
 The following catalogues are available:
-* Pickles (1998): Stellar spectra over [0.15, 2.5]um at 5nm resolution
-* Brown (2014): Galaxy spectra over [0.01, 30]um at R~50
+* [Pickles (1998)](https://doi.org/10.1086/316197): 131 stellar spectra from 0.115 to 2.5 µm, sampled at 5 Å (R~500)
+* [Brown et al. (2014)](https://doi.org/10.1088/0067-0049/212/2/18): 129 galaxy spectra from 0.01 to 35 µm
+
+## Installation
+```bash
+pip install pyckles
+```
+
+## Basic usage
+```python
+import pyckles
+
+stars = pyckles.SpectralLibrary("pickles", return_style="quantity")
+wave, flux = stars["A0V"]
+
+galaxies = pyckles.SpectralLibrary("brown", return_style="quantity")
+wave, flux = galaxies["NGC_5194"]
+```
+
+Documentation can be found at [Read the Docs](https://pyckles.readthedocs.io/).

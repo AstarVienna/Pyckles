@@ -5,12 +5,12 @@
     "codeRepository": "https://github.com/AstarVienna/Pyckles.git",
     "dateCreated": "2019-10-18",
     "datePublished": "2019-11-07",
-    "dateModified": "2019-11-07",
+    "dateModified": "2026-08-02",
     "downloadUrl": "https://pypi.org/project/pyckles/",
     "issueTracker": "https://github.com/AstarVienna/Pyckles/issues",
     "name": "Pyckles",
-    "version": "0.1.3",
-    "description": "A super lightweight interface in Python to load spectra from the Pickles 1998 (stellar) and Brown 2014 (galactic) spectral catalogues",
+    "version": "0.7.0",
+    "description": "A super lightweight interface in Python to load spectra from the Pickles 1998 (stellar) and Brown 2014 (galaxy) spectral catalogues",
     "applicationCategory": "Astronomy",
     "funding": "IS538004",
     "developmentStatus": "active",
@@ -35,7 +35,7 @@
         "macOS"
     ],
     "softwareRequirements": [
-        "Python 3.5+"
+        "Python 3.12+"
     ],
     "relatedLink": [
         "https://pyckles.readthedocs.io/en/latest/",

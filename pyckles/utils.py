@@ -9,6 +9,9 @@ from astropy.table import Table
 import pooch
 
 
+#: Table of all available catalogues
+#:
+#: :meta hide-value:
 catalogs = Table.read(Path(__file__).parent / "index.dat", format="ascii")
 catalogs.add_index("name", unique=True)
 
@@ -34,7 +37,7 @@ def load_catalog(cat_name):
 
     Returns
     -------
-    cat : astropy.fits.HDUList
+    cat : astropy.io.fits.HDUList
         A handle to an astropy FITS object containing all the spectra and index
         information
 

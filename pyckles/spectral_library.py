@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Main module."""
+"""Access to the spectra of a catalogue."""
 
 import warnings
 from pathlib import Path
@@ -44,16 +44,24 @@ class SpectralLibrary:
     Parameters
     ----------
     catalog_name : str
-        The name of the spectral catalogue. See ``pyckles.catalogs``
+        The name of the spectral catalogue, e.g. "pickles" for stars or "brown"
+        for galaxies. See ``pyckles.catalogs``
+    return_style : str, optional
+        Format of the returned spectra. One of:
 
-    Keyword arguments
-    -----------------
-    return_style : str
+        - "fits" (default): Returns the original FITS BinTableHDU object
+        - "synphot": Returns a ``synphot.SourceSpectrum`` object
+        - "quantity": Returns wavelength and flux as ``astropy.Quantity``
+        - "array": Returns wavelength and flux as ``numpy.ndarray``
 
-    - "fits": Returns the original FITS BinTableHDU object
-    - "synphot": Returns a ``synphot.SourceSpectrum`` object
-    - "quantity": Returns wavelength and flux as ``astropy.Quantity``
-    - "array": Returns wavelength and flux as ``numpy.ndarray``
+    Attributes
+    ----------
+    catalog : astropy.io.fits.HDUList
+        The opened FITS file of the catalogue
+    table : astropy.table.Table
+        Properties of all spectra in the catalogue
+    meta : dict
+        Contains the ``return_style``, which can be changed at any time
 
     Examples
     --------
