@@ -19,7 +19,7 @@ import pyckles
 stars = pyckles.SpectralLibrary("pickles", return_style="array")
 galaxies = pyckles.SpectralLibrary("brown", return_style="array")
 
-fig, axes = plt.subplots(1, 2, figsize=(12, 3), layout="constrained")
+fig, axes = plt.subplots(2, 1, figsize=(7, 6), layout="constrained")
 for name, color in zip(["M5V", "K2V", "A0V"], ["tab:red", "tab:orange", "tab:blue"]):
     wave, flux = stars[name]
     axes[0].fill_between(wave / 1e4, flux / flux.max(), color=color, alpha=0.7, lw=0, label=name)
