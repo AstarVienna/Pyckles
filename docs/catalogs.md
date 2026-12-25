@@ -84,7 +84,7 @@ See {issue}`13`.
 
 ## Brown (2014)
 The atlas by [Brown et al. (2014), ApJS 212, 18](https://doi.org/10.1088/0067-0049/212/2/18) contains the spectral energy distributions of 129 nearby galaxies of all types, including mergers and active galaxies.
-The data are available from [MAST](https://doi.org/10.17909/t9-5bxk-dh29) under the [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence.
+The data are available from [MAST](https://archive.stsci.edu/hlsp/galsedatlas) (DOI: 10.17909/t9-5bxk-dh29) under the [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence.
 
 The spectra combine observations in the optical (all galaxies) and infrared (Akari and Spitzer, where available) with models that fill the gaps.
 Wavelengths are in the rest frame of the galaxy.
