@@ -39,3 +39,14 @@ wave, flux = galaxies["NGC_5194"]
 ```
 
 Documentation can be found at [Read the Docs](https://pyckles.readthedocs.io/).
+
+## Building the docs
+To build the documentation locally, install the required dependencies using [Poetry](https://python-poetry.org/) and run Sphinx from the root folder of the repository:
+
+```bash
+poetry install --with docs --all-extras
+poetry run sphinx-build -M html docs docs/_build
+```
+
+Then open `docs/_build/html/index.html` in a browser.
+The examples in the docs are executed during the build, which downloads the catalogues if necessary.
