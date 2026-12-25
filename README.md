@@ -19,6 +19,9 @@ The following catalogues are available:
 * [Pickles (1998)](https://doi.org/10.1086/316197): 131 stellar spectra from 0.115 to 2.5 µm, sampled at 5 Å (R~500)
 * [Brown et al. (2014)](https://doi.org/10.1088/0067-0049/212/2/18): 129 galaxy spectra from 0.01 to 35 µm
 
+Our package [SpeXtra](https://github.com/AstarVienna/speXtra) includes the same two catalogues along with many others, and can also manipulate spectra (scale to a magnitude, redshift, redden, ...).
+See the [documentation](https://pyckles.readthedocs.io/) for help on which one to use.
+
 ## Installation
 ```bash
 pip install pyckles

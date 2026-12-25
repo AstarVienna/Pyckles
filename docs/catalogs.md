@@ -95,29 +95,23 @@ Names consist of the original catalogue and number separated by an underscore, e
 NGC and IC numbers always have four digits, so NGC 628 is `NGC_0628`.
 
 ### Properties
-:::{warning}
-Except for `name` and `ext`, the columns in the `table` attribute are currently in the wrong order for this catalogue, meaning each row lists the properties of a *different* galaxy.
-The spectra themselves have the correct names.
-
-Until this is fixed, use the `summary` table instead, as shown below.
-:::
-
-The `summary` extension of the catalogue has the correct properties of each galaxy, with spaces instead of underscores in the names:
 
 ```{code-cell} ipython3
-from astropy.table import Table
-
 galaxies = pyckles.SpectralLibrary("brown")
-summary = Table(galaxies.catalog["summary"].data)
-summary.add_index("Name")
-summary.loc["NGC 5194"]
+cols = ["name", "morphology", "T-type", "BPT", "g(total)", "cz", "D_L"]
+galaxies.table.loc[["NGC_4486", "NGC_5194", "NGC_6240", "Mrk_33"]][cols]
 ```
 
 `RA(J2000)`, `Decl(J2000)`
 : Coordinates in degrees.
 
-`Morphology`, `T-type`
+`morphology`, `T-type`
 : Morphological classification of the galaxy.
+  A `T-type` of -1 can also mean that it is not available.
+
+`spiral`, `barred`, `elliptical`, `irregular`, `peculiar`, `star_formation`, `AGN`
+: Flags for selecting galaxies.
+  Note that these contain the text `"True"` or `"False"`, not boolean values.
 
 `BPT`
 : Classification from emission line ratios: star-forming (`SF`), active nucleus (`AGN`), both (`SF/AGN`) or not available (`-`).
@@ -131,21 +125,32 @@ summary.loc["NGC 5194"]
 `cz`, `D_L`
 : Recession velocity in km/s and luminosity distance in Mpc.
 
-For example, to plot all spectra of elliptical galaxies of type E4:
+`ext`
+: FITS extension of the spectrum.
+
+For example, to plot all elliptical galaxies within 16 Mpc:
 
 ```{code-cell} ipython3
 import matplotlib.pyplot as plt
 
 galaxies.meta["return_style"] = "array"
+tbl = galaxies.table
+mask = (tbl["elliptical"] == "True") & (tbl["D_L"] < 16)
 
 fig, ax = plt.subplots()
-for name in summary["Name"][summary["Morphology"] == "E4"]:
-    wave, flux = galaxies[name.replace(" ", "_")]
+for name in tbl["name"][mask]:
+    wave, flux = galaxies[name]
     ax.loglog(wave / 1e4, wave * flux, label=name)
 ax.set(xlabel="wavelength [µm]", ylabel=r"$\lambda F_\lambda$ [erg s$^{-1}$ cm$^{-2}$]",
        xlim=(0.1, 34), ylim=(1e-13, 1e-8))
 ax.legend();
 ```
+
+:::{note}
+In Pyckles 0.7.0 and earlier, all columns except `name` and `ext` were in the wrong order, meaning each row listed the properties of a different galaxy.
+The spectra were not affected.
+The raw index table in the `catalog` attribute still has the wrong order.
+:::
 
 ### Additional data
 With the default `return_style="fits"`, the spectra also contain the observed wavelengths and the source of each data point (0: model, 1: optical spectrum, 2: Akari, 3: Spitzer IRS):
@@ -156,4 +161,5 @@ galaxies["NGC_5194"].columns
 ```
 
 The photometry of each galaxy is available in the extensions `photometry` (as observed) and `photometry_minus_a` (corrected for foreground extinction), the extinction in each band in `extinction`.
-As for `summary`, use the names in these tables to find the right galaxy.
+These tables have a different order than the index table, so use the names to find the right galaxy.
+They contain spaces instead of underscores, e.g. `NGC 5194`.

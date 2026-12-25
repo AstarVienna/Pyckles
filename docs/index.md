@@ -36,6 +36,12 @@ for ax in axes:
     ax.legend()
 ```
 
+:::{tip}
+Do you want to scale spectra to a magnitude, apply redshift or extinction, or do you need other types of spectra?
+Have a look at our package [SpeXtra](https://spextra.readthedocs.io/en/stable/), which includes the same two catalogues.
+See {doc}`spextra` for the differences and which one to use.
+:::
+
 ## Getting started
 ### Installation
 Recommended way to install the package is to simply use `pip`:
@@ -79,6 +85,7 @@ See {doc}`usage` for the available formats and how to find a spectrum, and {doc}
 
 usage.md
 catalogs.md
+spextra.md
 library_format.md
 ```
 
