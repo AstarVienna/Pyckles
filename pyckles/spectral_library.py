@@ -1,10 +1,17 @@
 # -*- coding: utf-8 -*-
 """Main module."""
 
-from astropy.table import Table
+import warnings
+from pathlib import Path
+
+import astropy
+from astropy.table import Row, Table
 from astropy import units as u
 
 from .utils import load_catalog
+
+
+PICKLES_TEFF_FILE = Path(__file__).parent / "pickles_teff.dat"
 
 
 class SpectralLibrary:
@@ -110,8 +117,12 @@ class SpectralLibrary:
 
         self.catalog = load_catalog(catalog_name)
         # pylint: disable=maybe-no-member
-        self.table = Table(self.catalog[1].data)
+        is_pickles = catalog_name.lower() == "pickles"
+        table_cls = PicklesTable if is_pickles else Table
+        self.table = table_cls(self.catalog[1].data)
         self.table["name"] = [name.strip() for name in self.table["name"]]
+        if is_pickles:
+            _correct_pickles_table(self.table)
         self.table.add_index("name", unique=True)
 
     @property
@@ -132,6 +143,76 @@ class SpectralLibrary:
     def __getitem__(self, item):
         """Forward to __getattr__."""
         return self.__getattr__(item)
+
+
+def _warn_if_deprecated(item):
+    """Emit a DeprecationWarning if `item` is a deprecated column name."""
+    if isinstance(item, str) and item == "luminosity":
+        warnings.warn(
+            "The 'luminosity' column of the Pickles table is deprecated, use "
+            "'spectral_class' instead, which contains the same data. For the "
+            "luminosity class, use 'evolution'.",
+            DeprecationWarning,
+            # Point to the calling code, also if accessed through astropy.
+            # Suffix needs to be removed because a prefix that is identical to
+            # the full file name is not recognized.
+            skip_file_prefixes=(
+                str(Path(__file__).with_suffix("")),
+                str(Path(astropy.__file__).parent),
+            ),
+        )
+
+
+class PicklesRow(Row):
+    """Row of a `PicklesTable`."""
+
+    def __getitem__(self, item):
+        _warn_if_deprecated(item)
+        return super().__getitem__(item)
+
+
+class PicklesTable(Table):
+    """Table which warns if the deprecated "luminosity" column is accessed."""
+
+    Row = PicklesRow
+
+    def __getitem__(self, item):
+        _warn_if_deprecated(item)
+        return super().__getitem__(item)
+
+    def itercols(self):
+        """Iterate over all columns, without triggering the warning.
+
+        Used internally by astropy, e.g. when copying or writing the table.
+        """
+        yield from self.columns.values()
+
+
+def _correct_pickles_table(table):
+    """
+    Correct known errors in the index table of the Pickles catalogue, in-place.
+
+    - The "luminosity" column of the FITS file holds the spectral class, not the
+      luminosity class (which is in "evolution"). Add the same data under the
+      correct name "spectral_class". The "luminosity" column is deprecated and
+      only kept for backwards compatibility.
+    - The temperatures in the FITS file are not those of the original paper.
+      Replace them with the values from Table 2 of Pickles (1998).
+
+    Parameters
+    ----------
+    table : astropy.table.Table
+        Index table with whitespace already stripped from the "name" column
+
+    """
+    # Going through .columns doesn't trigger the deprecation warning
+    table["spectral_class"] = table.columns["luminosity"]
+
+    teff = Table.read(PICKLES_TEFF_FILE, format="ascii")
+    log_teff = dict(zip(teff["name"], teff["log_teff"]))
+    table["temperature"][:] = [
+        round(10**log_teff[name]) for name in table["name"]
+    ]
 
 
 def spectrum_from_hdu(hdu, return_type="fits"):
