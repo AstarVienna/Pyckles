@@ -1,5 +1,9 @@
 # -*- coding: utf-8 -*-
 
+import pickle
+import warnings
+from io import StringIO
+
 import pytest
 import numpy as np
 from astropy.io import fits
@@ -8,7 +12,11 @@ from astropy import units as u
 from synphot import SourceSpectrum
 
 from pyckles import SpectralLibrary
-from pyckles.spectral_library import PICKLES_TEFF_FILE, _correct_pickles_table
+from pyckles.spectral_library import (
+    PICKLES_TEFF_FILE,
+    PicklesTable,
+    _correct_pickles_table,
+)
 
 
 class TestInit:
@@ -98,8 +106,71 @@ class TestCorrectPicklesTable:
         assert list(table["temperature"]) == [5636, 2667, 4977]
 
 
+class TestDeprecatedColumn:
+    @pytest.fixture
+    def table(self):
+        tbl = PicklesTable({
+            "name": ["G2V", "M9III", "K0III_W"],
+            "luminosity": ["G2", "M9", "K0"],
+            "evolution": [5, 3, 3],
+            "temperature": [5780, 1990, 4114],
+        })
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            _correct_pickles_table(tbl)
+            tbl.add_index("name", unique=True)
+        return tbl
+
+    @pytest.mark.parametrize("access", (
+        lambda tbl: tbl["luminosity"],
+        lambda tbl: tbl["name", "luminosity"],
+        lambda tbl: tbl[0]["luminosity"],
+        lambda tbl: tbl[0]["name", "luminosity"],
+        lambda tbl: tbl[0].get("luminosity"),
+        lambda tbl: tbl.loc["G2V"]["luminosity"],
+        lambda tbl: tbl[tbl["evolution"] == 3]["luminosity"],
+        lambda tbl: tbl.copy()["luminosity"],
+        lambda tbl: [row["luminosity"] for row in tbl],
+        lambda tbl: tbl.group_by("luminosity"),
+    ))
+    def test_access_warns_at_calling_code(self, table, access):
+        with pytest.warns(DeprecationWarning, match="spectral_class") as record:
+            access(table)
+        assert all(warning.filename == __file__ for warning in record)
+
+    @pytest.mark.parametrize("access", (
+        lambda tbl: tbl["spectral_class"],
+        lambda tbl: tbl[0]["spectral_class"],
+        lambda tbl: tbl["name", "evolution"],
+        lambda tbl: tbl.loc["G2V"]["temperature"],
+        lambda tbl: tbl[1:],
+        lambda tbl: tbl[tbl["evolution"] == 3],
+        lambda tbl: tbl.copy(),
+        lambda tbl: repr(tbl),
+        lambda tbl: repr(tbl[0]),
+        lambda tbl: tbl.sort("temperature"),
+        lambda tbl: tbl.as_array(),
+        lambda tbl: tbl.write(StringIO(), format="ascii.ecsv"),
+        lambda tbl: pickle.loads(pickle.dumps(tbl)),
+    ))
+    def test_other_access_does_not_warn(self, table, access):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            access(table)
+
+
 @pytest.mark.webtest
 class TestPicklesTable:
+    def test_deprecated_column_warns(self):
+        table = SpectralLibrary("Pickles").table
+        with pytest.warns(DeprecationWarning, match="spectral_class"):
+            assert table["luminosity"][0] == "A0"
+
+    def test_loading_and_lookup_do_not_warn(self):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
+            assert SpectralLibrary("Pickles").A0V
+
     def test_every_spectrum_has_paper_temperature(self):
         teff = Table.read(PICKLES_TEFF_FILE, format="ascii")
         table = SpectralLibrary("Pickles").table

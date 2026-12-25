@@ -108,7 +108,8 @@ catalogue, the most relevant columns are:
   `Pickles (1998) <https://iopscience.iop.org/article/10.1086/316197/pdf>`_
 
 .. note:: The ``luminosity`` column is deprecated, use ``spectral_class``
-   instead. Despite its name, it holds the spectral class.
+   instead. Despite its name, it holds the spectral class. Accessing it emits a
+   ``DeprecationWarning``.
 
 .. note:: ``spectral_class`` and the corrected temperatures are only available
    in ``table``. The raw FITS tables in the ``catalog`` attribute still have the
