@@ -19,6 +19,12 @@ from pyckles.spectral_library import (
 )
 
 
+def _error_on_deprecated_column():
+    """Turn only our own warning into an error, not those of dependencies."""
+    warnings.filterwarnings(
+        "error", message="The 'luminosity' column", category=DeprecationWarning)
+
+
 class TestInit:
     def test_initialised_with_nothing(self):
         assert isinstance(SpectralLibrary(), SpectralLibrary)
@@ -116,7 +122,7 @@ class TestDeprecatedColumn:
             "temperature": [5780, 1990, 4114],
         })
         with warnings.catch_warnings():
-            warnings.simplefilter("error")
+            _error_on_deprecated_column()
             _correct_pickles_table(tbl)
             tbl.add_index("name", unique=True)
         return tbl
@@ -155,7 +161,7 @@ class TestDeprecatedColumn:
     ))
     def test_other_access_does_not_warn(self, table, access):
         with warnings.catch_warnings():
-            warnings.simplefilter("error")
+            _error_on_deprecated_column()
             access(table)
 
 
@@ -168,7 +174,7 @@ class TestPicklesTable:
 
     def test_loading_and_lookup_do_not_warn(self):
         with warnings.catch_warnings():
-            warnings.simplefilter("error", DeprecationWarning)
+            _error_on_deprecated_column()
             assert SpectralLibrary("Pickles").A0V
 
     def test_every_spectrum_has_paper_temperature(self):
