@@ -1,5 +1,5 @@
 # Pyckles or SpeXtra?
-[SpeXtra](https://spextra.readthedocs.io/en/stable/) is another package by the A* Vienna software team that provides astronomical spectra.
+[SpeXtra](https://spextra.readthedocs.io/stable/) is another package by the A* Vienna software team that provides astronomical spectra.
 It includes both the Pickles and the Brown catalogue, and the spectra are the same as in Pyckles.
 The packages differ in what else they offer:
 

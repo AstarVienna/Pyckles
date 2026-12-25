@@ -38,7 +38,7 @@ for ax in axes:
 
 :::{tip}
 Do you want to scale spectra to a magnitude, apply redshift or extinction, or do you need other types of spectra?
-Have a look at our package [SpeXtra](https://spextra.readthedocs.io/en/stable/), which includes the same two catalogues.
+Have a look at our package [SpeXtra](https://spextra.readthedocs.io/stable/), which includes the same two catalogues.
 See {doc}`spextra` for the differences and which one to use.
 :::
 
