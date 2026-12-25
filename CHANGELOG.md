@@ -1,3 +1,11 @@
+# Unreleased
+
+## What's Changed
+### API Changes
+* The temperatures in `SpectralLibrary("pickles").table` are now those from Table 2 of Pickles (1998). All 131 values change, by 7% in the median and by up to about 50% for some B stars. See https://github.com/AstarVienna/Pyckles/issues/13
+* Deprecate the misnamed `luminosity` column in that table, which holds the spectral class. Use the new `spectral_class` column instead. See https://github.com/AstarVienna/Pyckles/issues/12
+
+
 # Version 0.6.0
 **2026-01-20**
 

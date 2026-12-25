@@ -95,6 +95,25 @@ attribute::
     K3III
     K4III
 
+Properties of the Pickles spectra
+---------------------------------
+
+The ``table`` attribute lists the properties of each spectrum. For the Pickles
+catalogue, the most relevant columns are:
+
+* ``spectral_class``: the spectral class, e.g. ``G2``
+* ``evolution``: the luminosity class as an integer, from 1 (I) to 5 (V)
+* ``metalicity``: ``normal``, ``rich`` or ``poor``
+* ``temperature``: the effective temperature in K, from Table 2 of
+  `Pickles (1998) <https://iopscience.iop.org/article/10.1086/316197/pdf>`_
+
+.. note:: The ``luminosity`` column is deprecated, use ``spectral_class``
+   instead. Despite its name, it holds the spectral class.
+
+.. note:: ``spectral_class`` and the corrected temperatures are only available
+   in ``table``. The raw FITS tables in the ``catalog`` attribute still have the
+   original column name and temperatures.
+
 Accessing spectra
 -----------------
 

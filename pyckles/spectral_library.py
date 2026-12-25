@@ -1,10 +1,15 @@
 # -*- coding: utf-8 -*-
 """Main module."""
 
+from pathlib import Path
+
 from astropy.table import Table
 from astropy import units as u
 
 from .utils import load_catalog
+
+
+PICKLES_TEFF_FILE = Path(__file__).parent / "pickles_teff.dat"
 
 
 class SpectralLibrary:
@@ -112,6 +117,8 @@ class SpectralLibrary:
         # pylint: disable=maybe-no-member
         self.table = Table(self.catalog[1].data)
         self.table["name"] = [name.strip() for name in self.table["name"]]
+        if catalog_name.lower() == "pickles":
+            _correct_pickles_table(self.table)
         self.table.add_index("name", unique=True)
 
     @property
@@ -132,6 +139,32 @@ class SpectralLibrary:
     def __getitem__(self, item):
         """Forward to __getattr__."""
         return self.__getattr__(item)
+
+
+def _correct_pickles_table(table):
+    """
+    Correct known errors in the index table of the Pickles catalogue, in-place.
+
+    - The "luminosity" column of the FITS file holds the spectral class, not the
+      luminosity class (which is in "evolution"). Add the same data under the
+      correct name "spectral_class". The "luminosity" column is deprecated and
+      only kept for backwards compatibility.
+    - The temperatures in the FITS file are not those of the original paper.
+      Replace them with the values from Table 2 of Pickles (1998).
+
+    Parameters
+    ----------
+    table : astropy.table.Table
+        Index table with whitespace already stripped from the "name" column
+
+    """
+    table["spectral_class"] = table["luminosity"]
+
+    teff = Table.read(PICKLES_TEFF_FILE, format="ascii")
+    log_teff = dict(zip(teff["name"], teff["log_teff"]))
+    table["temperature"][:] = [
+        round(10**log_teff[name]) for name in table["name"]
+    ]
 
 
 def spectrum_from_hdu(hdu, return_type="fits"):
