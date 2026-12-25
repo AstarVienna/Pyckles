@@ -131,6 +131,8 @@ class SpectralLibrary:
         self.table["name"] = [name.strip() for name in self.table["name"]]
         if is_pickles:
             _correct_pickles_table(self.table)
+        elif catalog_name.lower() == "brown":
+            _correct_brown_table(self.table, self.catalog["summary"].data)
         self.table.add_index("name", unique=True)
 
     @property
@@ -221,6 +223,32 @@ def _correct_pickles_table(table):
     table["temperature"][:] = [
         round(10**log_teff[name]) for name in table["name"]
     ]
+
+
+def _correct_brown_table(table, summary):
+    """
+    Correct the row order in the index table of the Brown catalogue, in-place.
+
+    In the FITS file, only the "ext" and "name" columns match the order of the
+    spectra. All other columns are still in the order of the "summary" table,
+    meaning each row lists the properties of a different galaxy.
+
+    Parameters
+    ----------
+    table : astropy.table.Table
+        Index table with whitespace already stripped from the "name" column
+    summary : astropy.io.fits.FITS_rec
+        Data of the "summary" extension, which has the correct names
+
+    """
+    rows = {
+        name.strip().replace(" ", "_"): row
+        for row, name in enumerate(summary["Name"])
+    }
+    order = [rows[name] for name in table["name"]]
+    for colname in table.colnames:
+        if colname not in ("ext", "name"):
+            table[colname][:] = table[colname][order]
 
 
 def spectrum_from_hdu(hdu, return_type="fits"):
