@@ -1,7 +1,7 @@
 [project]
 name = "Pyckles"
 version = "0.7.1.dev17"
-description = "Simple interface to the Pickles 1998 stellar spectra catalogue."
+description = "Simple interface to the Pickles (1998) stellar and Brown (2014) galaxy spectra catalogues."
 readme = "README.md"
 license = {text = "GPL-3.0-or-later"}
 authors = [
@@ -50,12 +50,9 @@ optional = true
 sphinx = "^9.1.1"
 sphinx-book-theme = "^1.4.0"
 sphinx-copybutton = ">=0.5.2,<1.0"
-sphinxcontrib-apidoc = ">=0.6.0,<1.0"
-sphinxcontrib-mermaid = "^2.1.1"
 myst-nb = "^1.4.0"
 sphinx-issues = "^6.0.0"
 numpy = "^2.5.4"
-numpydoc = "^1.10.0"
 matplotlib = "^3.11.2"
 
 [build-system]

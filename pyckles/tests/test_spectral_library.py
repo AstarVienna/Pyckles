@@ -15,6 +15,7 @@ from pyckles import SpectralLibrary
 from pyckles.spectral_library import (
     PICKLES_TEFF_FILE,
     PicklesTable,
+    _correct_brown_table,
     _correct_pickles_table,
 )
 
@@ -195,3 +196,50 @@ class TestPicklesTable:
 
     def test_other_catalogues_are_untouched(self):
         assert "spectral_class" not in SpectralLibrary("Brown").table.colnames
+
+
+def test_correct_brown_table_reorders_properties():
+    table = Table({
+        "ext": [6, 7, 8],
+        "name": ["NGC_4450", "Arp_256_N", "NGC_0337"],
+        "cz": [8184, 1648, 1954],
+    })
+    summary = Table({"Name": ["Arp 256 N", "NGC 0337", "NGC 4450"]})
+    _correct_brown_table(table, summary)
+    assert list(table["ext"]) == [6, 7, 8]
+    assert list(table["name"]) == ["NGC_4450", "Arp_256_N", "NGC_0337"]
+    assert list(table["cz"]) == [1954, 8184, 1648]
+
+
+@pytest.fixture(scope="module")
+def brown():
+    return SpectralLibrary("Brown")
+
+
+@pytest.mark.webtest
+class TestBrownTable:
+    def test_properties_match_summary(self, brown):
+        summary = Table(brown.catalog["summary"].data)
+        summary["Name"] = [
+            name.strip().replace(" ", "_") for name in summary["Name"]]
+        summary.add_index("Name", unique=True)
+        assert len(summary) == len(brown.table) == 129
+        summary.rename_column("Morphology", "morphology")
+        # Missing values are "-" in the summary, but -1 in the index table
+        summary["T-type"] = [
+            -1. if ttype.strip() == "-" else float(ttype)
+            for ttype in summary["T-type"]]
+        for colname in summary.colnames[1:]:
+            for row in brown.table:
+                assert row[colname] == summary.loc[row["name"]][colname]
+
+    def test_velocities_match_spectra(self, brown):
+        for row in brown.table:
+            data = brown[row["name"]].data
+            redshift = np.median(
+                data["observed_wavelength"] / data["wavelength"]) - 1
+            assert redshift * 299792.458 == pytest.approx(row["cz"], abs=100)
+
+    def test_known_galaxies(self, brown):
+        assert brown.table.loc["NGC_5194"]["spiral"] == "True"
+        assert brown.table.loc["NGC_4486"]["elliptical"] == "True"
