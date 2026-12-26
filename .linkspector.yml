@@ -1,0 +1,9 @@
+# Replaces the default configuration of the shared markdown-link-check workflow
+dirs:
+  - ./
+ignorePatterns:
+  # From the default configuration
+  - pattern: '^https://www.gnu.org/licenses.*$'
+  - pattern: '^https://jwst-docs.stsci.edu/.*$'
+  # Server sometimes drops connections from GitHub's runners
+  - pattern: '^https://archive.stsci.edu/.*$'
